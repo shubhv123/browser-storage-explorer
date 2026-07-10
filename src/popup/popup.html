@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Browser Storage Explorer</title>
+  <!-- Google Fonts: Outfit -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body class="dark-theme">
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="logo-area">
+        <svg class="app-logo" viewBox="0 0 24 24" width="24" height="24">
+          <rect x="3" y="3" width="18" height="5" rx="1.5" fill="var(--color-primary)"></rect>
+          <circle cx="6" cy="5.5" r="1" fill="#fff"></circle>
+          <rect x="3" y="10" width="18" height="5" rx="1.5" fill="var(--color-primary-dark)"></rect>
+          <circle cx="6" cy="12.5" r="1" fill="#fff"></circle>
+          <rect x="3" y="17" width="18" height="5" rx="1.5" fill="var(--color-secondary)"></rect>
+          <circle cx="6" cy="19.5" r="1" fill="#fff"></circle>
+        </svg>
+        <div class="title-details">
+          <h1>Storage Explorer</h1>
+          <div id="active-tab-info" class="tab-info">
+            <img id="site-favicon" class="site-favicon" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3C/svg%3E" alt="">
+            <span id="site-domain" class="site-domain">Loading...</span>
+          </div>
+        </div>
+      </div>
+      
+      <div class="header-actions">
+        <button id="btn-add" class="action-btn" title="Add New Item">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+        </button>
+        <button id="btn-clear" class="action-btn danger" title="Clear Storage Type">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="3 6 5 6 21 6"></polyline>
+            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+            <line x1="10" y1="11" x2="10" y2="17"></line>
+            <line x1="14" y1="11" x2="14" y2="17"></line>
+          </svg>
+        </button>
+        <button id="btn-refresh" class="action-btn" title="Refresh">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path>
+          </svg>
+        </button>
+        <button id="btn-theme" class="action-btn" title="Toggle Theme">
+          <svg id="theme-icon-sun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="hidden">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          <svg id="theme-icon-moon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- System Banner / Notification -->
+    <div id="notification-banner" class="banner hidden">
+      <span id="notification-text">Notification message</span>
+      <button id="btn-close-notification" class="close-btn">&times;</button>
+    </div>
+
+    <!-- Search & Filters -->
+    <section class="filters-section">
+      <div class="search-wrapper">
+        <svg class="search-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input type="text" id="search-input" placeholder="Search keys or values...">
+        <button id="search-clear" class="search-clear-btn hidden">&times;</button>
+      </div>
+      <div class="sort-wrapper">
+        <select id="sort-select" class="dropdown">
+          <option value="key-asc">Key: A to Z</option>
+          <option value="key-desc">Key: Z to A</option>
+          <option value="size-desc" selected>Size: Largest First</option>
+          <option value="size-asc">Size: Smallest First</option>
+          <option value="type">Group by Type</option>
+        </select>
+      </div>
+    </section>
+
+    <!-- Dashboard Panel -->
+    <section class="dashboard-section">
+      <div class="dashboard-card" data-tab="local">
+        <span class="card-title">Local Storage</span>
+        <div class="card-values">
+          <span id="stat-local-count" class="count">0 items</span>
+          <span id="stat-local-size" class="size">0 B</span>
+        </div>
+      </div>
+      <div class="dashboard-card" data-tab="session">
+        <span class="card-title">Session Storage</span>
+        <div class="card-values">
+          <span id="stat-session-count" class="count">0 items</span>
+          <span id="stat-session-size" class="size">0 B</span>
+        </div>
+      </div>
+      <div class="dashboard-card" data-tab="cookies">
+        <span class="card-title">Cookies</span>
+        <div class="card-values">
+          <span id="stat-cookies-count" class="count">0 items</span>
+          <span id="stat-cookies-size" class="size">0 B</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tabs Navigation -->
+    <nav class="tabs-nav">
+      <button class="tab-btn active" data-tab="all">
+        All Storage <span id="badge-all" class="badge">0</span>
+      </button>
+      <button class="tab-btn" data-tab="local">
+        Local Storage <span id="badge-local" class="badge">0</span>
+      </button>
+      <button class="tab-btn" data-tab="session">
+        Session Storage <span id="badge-session" class="badge">0</span>
+      </button>
+      <button class="tab-btn" data-tab="cookies">
+        Cookies <span id="badge-cookies" class="badge">0</span>
+      </button>
+    </nav>
+
+    <!-- Main List Container -->
+    <main class="storage-viewer">
+      <div id="storage-list" class="storage-list">
+        <!-- Rendered items go here -->
+      </div>
+      
+      <div id="empty-state" class="empty-state hidden">
+        <svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+          <circle cx="12" cy="13" r="3"></circle>
+        </svg>
+        <h3>No storage items found</h3>
+        <p>There is no data matching your query or stored on this website.</p>
+      </div>
+
+      <div id="restricted-state" class="empty-state hidden">
+        <svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+        </svg>
+        <h3>Access Restricted</h3>
+        <p id="restricted-message">Browser storage APIs cannot run on system, developer, or extension pages.</p>
+      </div>
+    </main>
+
+    <!-- Footer Stats -->
+    <footer class="app-footer">
+      <div class="footer-stats">
+        <span>Total Size: <strong id="total-overall-size">0 B</strong></span>
+      </div>
+      <div class="footer-brand">
+        <span>Browser Storage Explorer</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- MODALS -->
+
+  <!-- Add/Edit Entry Modal -->
+  <div id="modal-upsert" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="modal-title">Add Storage Entry</h2>
+        <button class="modal-close-btn" id="btn-close-upsert-modal">&times;</button>
+      </div>
+      <form id="upsert-form" class="modal-body">
+        <input type="hidden" id="edit-original-key">
+        <input type="hidden" id="edit-original-type">
+        
+        <div class="form-group" id="group-storage-type">
+          <label for="input-type">Storage Type</label>
+          <select id="input-type" class="dropdown">
+            <option value="local">Local Storage</option>
+            <option value="session">Session Storage</option>
+            <option value="cookies">Cookie</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="input-key">Key / Name</label>
+          <input type="text" id="input-key" required placeholder="Enter storage key or cookie name">
+        </div>
+
+        <div class="form-group">
+          <label for="input-value">Value</label>
+          <textarea id="input-value" required rows="4" placeholder="Enter string or JSON value"></textarea>
+          <span class="value-hint" id="json-lint-hint"></span>
+        </div>
+
+        <!-- Cookie Specific Options -->
+        <div id="cookie-options" class="cookie-options hidden">
+          <div class="form-row">
+            <div class="form-group half">
+              <label for="cookie-domain">Domain</label>
+              <input type="text" id="cookie-domain" placeholder="e.g. .example.com">
+            </div>
+            <div class="form-group half">
+              <label for="cookie-path">Path</label>
+              <input type="text" id="cookie-path" value="/" placeholder="/">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group half">
+              <label for="cookie-expiry">Expiration</label>
+              <input type="datetime-local" id="cookie-expiry">
+              <span class="checkbox-label-wrapper">
+                <input type="checkbox" id="cookie-session" checked>
+                <label for="cookie-session">Session (Expire on close)</label>
+              </span>
+            </div>
+            <div class="form-group half check-group">
+              <div class="checkbox-row">
+                <input type="checkbox" id="cookie-secure">
+                <label for="cookie-secure">Secure (HTTPS only)</label>
+              </div>
+              <div class="checkbox-row">
+                <input type="checkbox" id="cookie-httponly">
+                <label for="cookie-httponly">HttpOnly (Not JS accessible)</label>
+              </div>
+              <div class="checkbox-row">
+                <label for="cookie-samesite" class="samesite-lbl">SameSite</label>
+                <select id="cookie-samesite" class="dropdown mini">
+                  <option value="no_restriction">None</option>
+                  <option value="lax" selected>Lax</option>
+                  <option value="strict">Strict</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn secondary" id="btn-cancel-upsert">Cancel</button>
+          <button type="submit" class="btn primary" id="btn-save-upsert">Save Entry</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Clear Confirmation Modal -->
+  <div id="modal-clear" class="modal-overlay hidden">
+    <div class="modal-card mini">
+      <div class="modal-header warning">
+        <h2>Clear Storage</h2>
+        <button class="modal-close-btn" id="btn-close-clear-modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p>Are you sure you want to clear all data in <strong id="clear-target-name">local storage</strong> for this domain?</p>
+        <p class="warning-text">This action is permanent and cannot be undone.</p>
+        <div class="modal-actions">
+          <button class="btn secondary" id="btn-cancel-clear">Cancel</button>
+          <button class="btn danger" id="btn-confirm-clear">Yes, Clear All</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
